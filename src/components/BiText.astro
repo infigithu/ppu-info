@@ -1,0 +1,23 @@
+---
+interface Props {
+  en: string;
+  hi?: string;
+}
+
+const { en, hi } = Astro.props;
+---
+
+{
+  hi ? (
+    <>
+      <>
+        <span class="lang-en">{en}</span>
+        <span class="lang-hi" lang="hi">
+          {hi}
+        </span>
+      </>
+    </>
+  ) : (
+    en
+  )
+}

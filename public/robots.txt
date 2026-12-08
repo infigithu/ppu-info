@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /offline/
+
+Sitemap: https://ppuinfo.in/sitemap-index.xml

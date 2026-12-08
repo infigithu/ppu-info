@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+import site from '../data/site.json';
+import pages from '../data/pages.json';
+---
+
+<BaseLayout
+  title="About Us | PPU Info"
+  description="About PPU Info, an independent student-run portal helping Patliputra University students find verified exam, admission, result and scholarship updates."
+  canonicalPath="/about/"
+>
+  <div class="container page">
+    <article class="article prose">
+      <header class="page-head">
+        <h1><BiText en={pages.about.titleEn} hi={pages.about.titleHi} /></h1>
+      </header>
+
+      <p>
+        <BiText en={pages.about.leadEn} hi={pages.about.leadHi} />
+      </p>
+
+      <p>
+        <BiText en={pages.about.bodyEn} hi={pages.about.bodyHi} />
+      </p>
+
+      <h2>
+        <BiText en="Our Verification Standard" hi="हमारा सत्यापन मानक" />
+      </h2>
+      <ul>
+        <li>
+          <BiText
+            en="Primary sources only: every notice links directly to"
+            hi="केवल आधिकारिक स्रोत: हर सूचना सीधे आधिकारिक वेबसाइट से जुड़ी होती है:"
+          />{' '}
+          <a href={site.officialUniversityUrl} target="_blank" rel="noopener noreferrer">
+            ppup.ac.in
+          </a>
+        </li>
+        <li>
+          <BiText
+            en="Every entry displays both the Published Date and Last Verified Date."
+            hi="हर जानकारी के साथ प्रकाशित तिथि और अंतिम सत्यापन तिथि दिखाई जाती है।"
+          />
+        </li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>

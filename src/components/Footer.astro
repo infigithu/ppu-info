@@ -1,0 +1,27 @@
+---
+import site from '../data/site.json';
+import BiText from './BiText.astro';
+import SocialLinks from './SocialLinks.astro';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <SocialLinks />
+    <p>
+      <BiText
+        en={`${site.name} is an independent student site and is not connected to Patliputra University. Always confirm dates and results on`}
+        hi={`${site.name} एक स्वतंत्र छात्र वेबसाइट है और पाटलिपुत्र विश्वविद्यालय से संबद्ध नहीं है। तिथियों व परिणामों की पुष्टि हमेशा करें:`}
+      />{' '}
+      <a href={site.officialUniversityUrl} target="_blank" rel="noopener noreferrer">ppup.ac.in</a>
+    </p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/notices/"><BiText en="All updates" hi="सभी अपडेट" /></a>
+      <a href="/links/"><BiText en="Important links" hi="ज़रूरी लिंक" /></a>
+      <a href="/about/"><BiText en="About" hi="परिचय" /></a>
+      <a href="/contact/"><BiText en="Contact" hi="संपर्क" /></a>
+      <a href="/privacy-policy/"><BiText en="Privacy" hi="गोपनीयता" /></a>
+      <a href="/disclaimer/"><BiText en="Disclaimer" hi="अस्वीकरण" /></a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+  </div>
+</footer>

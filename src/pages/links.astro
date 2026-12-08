@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+import LinksPanel from '../components/LinksPanel.astro';
+import DeadlinesPanel from '../components/DeadlinesPanel.astro';
+import links from '../data/links.json';
+import { getPublishedNotices } from '../utils/notices';
+
+const notices = await getPublishedNotices();
+---
+
+<BaseLayout
+  title="Important PPU links & last dates"
+  description="Official Patliputra University portals, result and scholarship websites, and upcoming last dates in one place."
+  canonicalPath="/links/"
+>
+  <div class="container page">
+    <header class="page-head">
+      <h1><BiText en="Important links" hi="ज़रूरी लिंक" /></h1>
+      <p>
+        <BiText
+          en="Official websites only. Every link opens the real site."
+          hi="केवल आधिकारिक वेबसाइटें। हर लिंक असली वेबसाइट खोलता है।"
+        />
+      </p>
+    </header>
+    <div class="link-groups">
+      <DeadlinesPanel notices={notices} />
+      {
+        links.groups.map((g) => (
+          <LinksPanel titleEn={g.groupEn} titleHi={g.groupHi} links={g.links} />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,35 @@
+{
+  "home": {
+    "bannerNoteEn": "Exam forms, admit cards, results and scholarships for PPU students, with the official link every time.",
+    "bannerNoteHi": "PPU छात्रों के लिए परीक्षा फॉर्म, एडमिट कार्ड, परिणाम और छात्रवृत्ति अपडेट — हर बार आधिकारिक लिंक के साथ।"
+  },
+  "about": {
+    "titleEn": "About PPU Info",
+    "titleHi": "पीपीयू इन्फो के बारे में",
+    "leadEn": "PPU Info is an independent, unofficial student-run portal built for students of Patliputra University (PPU), Patna, Bihar. We are not affiliated with Patliputra University or any constituent/affiliated college.",
+    "leadHi": "पीपीयू इन्फो (PPU Info) पाटलिपुत्र विश्वविद्यालय, पटना के छात्रों के लिए बनाया गया एक स्वतंत्र और अनौपचारिक पोर्टल है। यह विश्वविद्यालय की आधिकारिक वेबसाइट नहीं है।",
+    "bodyEn": "Every semester, students struggle to find exam forms, date sheets, results, and syllabi across slow pages and forwarded screenshots. We organise every circular by course and semester with published dates, last verified dates, and direct links to ppup.ac.in.",
+    "bodyHi": "हर सेमेस्टर में छात्रों को परीक्षा फॉर्म, समय-सारणी, परिणाम और सिलेबस खोजने में परेशानी होती है। हमारा उद्देश्य सभी जानकारी को सरल हिंदी व अंग्रेज़ी में, प्रकाशित तिथि और आधिकारिक लिंक के साथ एक जगह उपलब्ध कराना है।"
+  },
+  "contact": {
+    "titleEn": "Contact & Contribute",
+    "titleHi": "संपर्क और योगदान",
+    "leadEn": "Help keep PPU Info accurate. Report an outdated link or a wrong date.",
+    "leadHi": "PPU Info को सटीक रखने में मदद करें। किसी गलत तिथि या पुराने लिंक की सूचना दें।",
+    "officialNoteEn": "We cannot resolve admit card errors, pending marksheets, or registration issues. Please contact your college office or ppup.ac.in directly.",
+    "officialNoteHi": "एडमिट कार्ड की त्रुटि, पेंडिंग मार्कशीट या रजिस्ट्रेशन से जुड़ी समस्या के लिए कृपया अपने कॉलेज कार्यालय या ppup.ac.in से संपर्क करें।"
+  },
+  "privacy": {
+    "titleEn": "Privacy Policy",
+    "titleHi": "गोपनीयता नीति",
+    "effectiveDate": "28 November 2026",
+    "bodyEn": "PPU Info is a purely static website with no user accounts, login forms, or backend databases. We do not collect roll numbers, phone numbers, or marksheets. Choosing Hindi/English or Light/Dark mode saves only local browser preferences (ppu-lang and ppu-theme). External university links and future optional advertising partners operate under their own privacy policies.",
+    "bodyHi": "पीपीयू इन्फो एक पूर्णतः स्टैटिक वेबसाइट है। इसमें कोई लॉगिन या डेटाबेस नहीं है और न ही हम आपका रोल नंबर या मोबाइल नंबर एकत्र करते हैं। भाषा व थीम की पसंद केवल आपके ब्राउज़र में सुरक्षित रहती है। बाहरी वेबसाइटें और भविष्य के विज्ञापन भागीदार अपनी नीतियों के अनुसार कार्य करते हैं।"
+  },
+  "disclaimer": {
+    "titleEn": "Unofficial Portal Disclaimer",
+    "titleHi": "अनौपचारिक पोर्टल अस्वीकरण",
+    "bodyEn": "PPU Info is an independent student-run portal and is NOT affiliated with Patliputra University (PPU), Patna. All notices, dates, results and scholarship updates are provided for quick student reference only. Always verify final dates, fees, and roll-number results directly on official portals (ppup.ac.in and results.ppup.ac.in). We intentionally do not use the university emblem or crest.",
+    "bodyHi": "पीपीयू इन्फो एक स्वतंत्र और अनौपचारिक छात्र पहल है और पाटलिपुत्र विश्वविद्यालय (PPU), पटना से संबद्ध नहीं है। यहाँ दी गई सभी सूचनाएं, परीक्षा तिथियां, परिणाम और छात्रवृत्ति अपडेट केवल छात्रों की सुविधा के लिए हैं। अंतिम पुष्टि हमेशा आधिकारिक वेबसाइट (ppup.ac.in / results.ppup.ac.in) पर अवश्य करें।"
+  }
+}

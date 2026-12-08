@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import UpdatesList from '../../components/UpdatesList.astro';
+import { NOTICE_CATEGORIES } from '../../content.config';
+import { CATEGORY_LABELS } from '../../utils/dates';
+import { getPublishedNotices } from '../../utils/notices';
+
+export function getStaticPaths() {
+  return NOTICE_CATEGORIES.map((category) => ({ params: { category }, props: { category } }));
+}
+
+interface Props {
+  category: (typeof NOTICE_CATEGORIES)[number];
+}
+
+const { category } = Astro.props;
+const label = CATEGORY_LABELS[category];
+const notices = (await getPublishedNotices()).filter((n) => n.data.category === category);
+---
+
+<BaseLayout
+  title={`PPU ${label} updates`}
+  description={`Latest Patliputra University ${label.toLowerCase()} updates with official links and last dates.`}
+  canonicalPath={`/notices/${category}/`}
+>
+  <UpdatesList notices={notices} category={category} />
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import BiText from './BiText.astro';
+---
+
+<div class="empty" data-filter-empty hidden>
+  <p>
+    <BiText
+      en="Nothing new for your session here yet."
+      hi="आपके सत्र के लिए अभी कोई नया अपडेट नहीं है।"
+    />
+  </p>
+  <button type="button" data-filter-reset
+    ><BiText en="Show all updates" hi="सभी अपडेट दिखाएं" /></button
+  >
+</div>

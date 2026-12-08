@@ -1,0 +1,21 @@
+---
+import sessions from '../data/sessions.json';
+---
+
+<div class="session-picker">
+  <label for="session-picker">
+    <span class="lang-en">Showing updates for</span><span class="lang-hi" lang="hi"
+      >अपडेट दिखाएं:</span
+    >
+  </label>
+  <select id="session-picker">
+    <option value="all" data-en="All students" data-hi="सभी छात्र">All students</option>
+    {
+      sessions.items.map((s) => (
+        <option value={s.id} data-en={s.en} data-hi={s.hi}>
+          {s.en}
+        </option>
+      ))
+    }
+  </select>
+</div>

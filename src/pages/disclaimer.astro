@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+import site from '../data/site.json';
+import pages from '../data/pages.json';
+---
+
+<BaseLayout
+  title="Disclaimer | PPU Info"
+  description="Important disclaimer confirming PPU Info is an unofficial, independent student project not affiliated with Patliputra University."
+  canonicalPath="/disclaimer/"
+>
+  <div class="container page">
+    <article class="article prose">
+      <header class="page-head">
+        <h1><BiText en={pages.disclaimer.titleEn} hi={pages.disclaimer.titleHi} /></h1>
+      </header>
+
+      <p>
+        <BiText en={pages.disclaimer.bodyEn} hi={pages.disclaimer.bodyHi} />
+      </p>
+
+      <h2><BiText en="Official Portals" hi="आधिकारिक पोर्टल" /></h2>
+      <ul>
+        <li>
+          <a href={site.officialUniversityUrl} target="_blank" rel="noopener noreferrer">
+            {site.officialUniversityUrl}
+          </a>
+        </li>
+        <li>
+          <a href={site.officialResultUrl} target="_blank" rel="noopener noreferrer">
+            {site.officialResultUrl}
+          </a>
+        </li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>

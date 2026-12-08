@@ -1,0 +1,133 @@
+---
+// Search that opens on top of the current page. Tapping the search icon/bar never leaves the page;
+// the student only moves when they tap a result. Uses Pagefind's JS API (built by `npm run build`).
+// Without JavaScript the search links still go to /search/.
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+---
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-dialog-title">
+  <div class="search-dialog__head">
+    <h2 id="search-dialog-title" class="sr-only">
+      <BiText en="Search updates" hi="अपडेट खोजें" />
+    </h2>
+    <label class="search-field">
+      <Icon name="search" />
+      <span class="sr-only"><BiText en="Search updates" hi="अपडेट खोजें" /></span>
+      <input
+        type="search"
+        id="search-dialog-input"
+        autocomplete="off"
+        enterkeyhint="search"
+        data-placeholder-en="Exam form, admit card, NSP…"
+        data-placeholder-hi="जैसे: exam form, admit card, NSP…"
+        placeholder="Exam form, admit card, NSP…"
+      />
+    </label>
+    <button type="button" class="icon-btn" data-search-close aria-label="Close search">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="search-dialog__body">
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results"></ul>
+  </div>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('search-dialog');
+    const input = document.getElementById('search-dialog-input');
+    const list = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
+    if (!dialog || !input || typeof dialog.showModal !== 'function') return; // old browser: links go to /search/
+
+    const t = (en, hi) => (document.documentElement.dataset.lang === 'en' ? en : hi);
+    let pagefind = null;
+    let loading = null;
+    let seq = 0;
+
+    const load = () =>
+      (loading ??= import('/pagefind/pagefind.js')
+        .then(async (pf) => {
+          await pf.init();
+          pagefind = pf;
+        })
+        .catch(() => {
+          status.textContent = t(
+            'Search is not available in dev mode. Run "npm run build && npm run preview".',
+            'Search अभी उपलब्ध नहीं है (dev mode)। "npm run build && npm run preview" चलाएं।',
+          );
+        }));
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    async function run() {
+      const q = input.value.trim();
+      const mine = ++seq;
+      if (!q) {
+        list.replaceChildren();
+        status.textContent = '';
+        return;
+      }
+      await load();
+      if (!pagefind || mine !== seq) return;
+      const res = await pagefind.debouncedSearch(q, {}, 200);
+      if (res === null || mine !== seq) return; // a newer keystroke replaced this one
+      const all = await Promise.all(res.results.slice(0, 30).map((r) => r.data()));
+      // Only individual update pages (not the home page or list pages, which repeat every title)
+      const items = all.filter((d) => /\/notices\/\d{4}-/.test(d.url)).slice(0, 8);
+      if (mine !== seq) return;
+      status.textContent = items.length
+        ? ''
+        : t(`No updates found for "${q}"`, `"${q}" के लिए कोई अपडेट नहीं मिला`);
+      // Pagefind escapes page text in excerpts and only adds <mark> tags.
+      list.innerHTML = items
+        .map(
+          (d) =>
+            `<li><a href="${esc(d.url)}"><span class="search-results__title">${esc(d.meta?.title || d.url)}</span><span class="search-results__excerpt">${d.excerpt}</span></a></li>`,
+        )
+        .join('');
+    }
+
+    function open() {
+      input.placeholder = t(input.dataset.placeholderEn, input.dataset.placeholderHi);
+      dialog.showModal();
+      input.focus(); // inside the tap, so phones open the keyboard
+      input.select();
+      load();
+    }
+
+    document.querySelectorAll('[data-search-open]').forEach((el) =>
+      el.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let "open in new tab" work
+        e.preventDefault();
+        open();
+      }),
+    );
+    dialog.querySelector('[data-search-close]').addEventListener('click', () => dialog.close());
+    // Tap on the dimmed area closes it
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    // Close the sheet as a result is opened, so the page transition can run
+    list.addEventListener('click', (e) => {
+      if (e.target.closest('a') && !e.metaKey && !e.ctrlKey && !e.shiftKey) dialog.close();
+    });
+    input.addEventListener('input', run);
+    // Enter only hides the phone keyboard so the results are visible; it never navigates.
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        input.blur();
+      }
+    });
+    // "/" opens search on desktop
+    addEventListener('keydown', (e) => {
+      if (e.key === '/' && !dialog.open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+        e.preventDefault();
+        open();
+      }
+    });
+  })();
+</script>

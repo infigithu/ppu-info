@@ -1,0 +1,23 @@
+---
+import site from '../data/site.json';
+
+interface Props {
+  variant?: 'leaderboard' | 'rectangle';
+  slotName?: string;
+}
+
+const { variant = 'leaderboard', slotName = 'default' } = Astro.props;
+---
+
+{
+  site.adsEnabled && (
+    <aside
+      class:list={['ad-slot', `ad-slot--${variant}`]}
+      aria-label="Advertisement"
+      data-ad-slot={slotName}
+    >
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" />
+    </aside>
+  )
+}

@@ -1,0 +1,14 @@
+---
+// Small "NEW" tag. Shown on the student's phone only while the update is recent
+// (site.json → newBadgeDays, default 7), so it switches off by itself without a rebuild.
+interface Props {
+  /** Published date as YYYY-MM-DD */
+  date: string;
+}
+
+const { date } = Astro.props;
+---
+
+<span class="new-badge" data-new={date} data-pagefind-ignore hidden>
+  <span class="new-dot" aria-hidden="true"></span>NEW
+</span>

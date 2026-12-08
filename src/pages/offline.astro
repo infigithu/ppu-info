@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+---
+
+<BaseLayout
+  title="Offline"
+  description="You are offline."
+  canonicalPath="/offline/"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div class="container page">
+    <div class="article page-head">
+      <h1><BiText en="You are offline" hi="इंटरनेट कनेक्शन नहीं है" /></h1>
+      <p>
+        <BiText
+          en="Pages you opened before may still work. Connect to mobile data or Wi-Fi to see the latest updates."
+          hi="पहले खोले गए पेज अभी भी खुल सकते हैं। ताज़ा अपडेट देखने के लिए इंटरनेट चालू करें।"
+        />
+      </p>
+      <p style="margin-top:16px">
+        <a href="/" class="btn btn-primary"><BiText en="Try again" hi="फिर से कोशिश करें" /></a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

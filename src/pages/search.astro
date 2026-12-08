@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+---
+
+<BaseLayout
+  title="Search PPU updates"
+  description="Search all Patliputra University updates on PPU Info."
+  canonicalPath="/search/"
+  pagefindIgnore={true}
+>
+  <div class="container page">
+    <div class="article">
+      <header class="page-head">
+        <h1><BiText en="Search" hi="खोजें" /></h1>
+        <p>
+          <BiText
+            en="Try: exam form, admit card, NSP, sem 3"
+            hi="जैसे: exam form, admit card, NSP, sem 3"
+          />
+        </p>
+      </header>
+      <div id="search" class="search-wrap">
+        <noscript><a href="/notices/">See all updates</a></noscript>
+      </div>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline>
+    addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('script');
+      s.src = '/pagefind/pagefind-ui.js';
+      s.onload = () => {
+        if (typeof PagefindUI === 'undefined') return;
+        const ui = new PagefindUI({
+          element: '#search',
+          showSubResults: true,
+          showImages: false,
+          resetStyles: false,
+        });
+        const input = document.querySelector('#search input');
+        input?.focus();
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) ui.triggerSearch(q);
+      };
+      s.onerror = () => {
+        document.getElementById('search').textContent =
+          'Search works after "npm run build". Run "npm run build && npm run preview" to test it.';
+      };
+      document.body.appendChild(s);
+    });
+  </script>
+</BaseLayout>

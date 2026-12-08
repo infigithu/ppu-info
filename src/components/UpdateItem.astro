@@ -1,0 +1,43 @@
+---
+import BiText from './BiText.astro';
+import Countdown from './Countdown.astro';
+import NewBadge from './NewBadge.astro';
+import {
+  CATEGORY_LABELS,
+  CATEGORY_LABELS_HI,
+  formatDateISO,
+  formatDateShort,
+} from '../utils/dates';
+import { sessionAttr, type Notice } from '../utils/notices';
+
+interface Props {
+  notice: Notice;
+}
+
+const { notice } = Astro.props;
+const { data } = notice;
+---
+
+<li class="update" data-sessions={sessionAttr(notice)}>
+  <h3>
+    <a href={`/notices/${notice.id}/`}><BiText en={data.title} hi={data.titleHi || undefined} /></a>
+  </h3>
+  <div class="meta">
+    <span class="cat"
+      ><BiText en={CATEGORY_LABELS[data.category]} hi={CATEGORY_LABELS_HI[data.category]} /></span
+    >
+    <span aria-hidden="true">·</span>
+    <time datetime={formatDateISO(data.publishedAt)}>{formatDateShort(data.publishedAt)}</time>
+    {
+      data.lastDate && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>
+            <BiText en="Last date" hi="अंतिम तिथि" /> <Countdown date={data.lastDate} />
+          </span>
+        </>
+      )
+    }
+    <NewBadge date={formatDateISO(data.publishedAt)} />
+  </div>
+</li>

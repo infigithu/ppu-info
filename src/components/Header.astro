@@ -1,0 +1,86 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+
+const nav = [
+  { href: '/', en: 'Home', hi: 'होम', icon: 'home' as const },
+  { href: '/notices/', en: 'Updates', hi: 'अपडेट', icon: 'list' as const },
+  { href: '/links/', en: 'Links', hi: 'लिंक', icon: 'link' as const },
+  { href: '/search/', en: 'Search', hi: 'खोजें', icon: 'search' as const },
+];
+
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<div class="strip">
+  <div class="container">
+    <span>
+      <BiText
+        en="Unofficial student site · not ppup.ac.in"
+        hi="अनौपचारिक छात्र वेबसाइट · ppup.ac.in नहीं"
+      />
+    </span>
+    <a href="/disclaimer/"><BiText en="Disclaimer" hi="अस्वीकरण" /></a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="logo" aria-label="PPU Info home">PPU <b>Info</b></a>
+
+    <nav class="main-nav" aria-label="Main">
+      {
+        nav.slice(0, 3).map((item) => (
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {isActive(item.href) && <span class="nav-pill nav-pill--top" aria-hidden="true" />}
+            <BiText en={item.en} hi={item.hi} />
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-tools">
+      <a href="/search/" class="icon-btn search-trigger" data-search-open aria-label="Search">
+        <Icon name="search" />
+        <span class="search-trigger__text"><BiText en="Search updates" hi="अपडेट खोजें" /></span>
+      </a>
+      <button type="button" class="icon-btn lang-btn" id="lang-toggle" aria-label="Switch language">
+        <span class="lang-hi">EN</span><span class="lang-en" lang="hi">हिं</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        id="theme-toggle"
+        aria-label="Switch dark or light mode"
+      >
+        <Icon name="moon" class="icon-moon" />
+        <Icon name="sun" class="icon-sun" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="bottom-nav" aria-label="Quick navigation">
+  {
+    nav.map((item) => (
+      <a
+        href={item.href}
+        aria-current={isActive(item.href) ? 'page' : undefined}
+        data-search-open={item.href === '/search/' ? '' : undefined}
+      >
+        <span class="bottom-nav__icon">
+          {isActive(item.href) && <span class="nav-pill nav-pill--bottom" aria-hidden="true" />}
+          <Icon name={item.icon} />
+        </span>
+        <BiText en={item.en} hi={item.hi} />
+      </a>
+    ))
+  }
+</nav>

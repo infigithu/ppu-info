@@ -1,0 +1,34 @@
+---
+import BiText from './BiText.astro';
+import Countdown from './Countdown.astro';
+import { sessionAttr, type Notice } from '../utils/notices';
+
+interface Props {
+  notices: Notice[];
+}
+
+const { notices } = Astro.props;
+const withDates = notices
+  .filter((n) => n.data.lastDate)
+  .sort((a, b) => a.data.lastDate!.getTime() - b.data.lastDate!.getTime());
+---
+
+{
+  withDates.length > 0 && (
+    <section class="panel" aria-labelledby="deadlines-title">
+      <h2 id="deadlines-title">
+        <BiText en="Upcoming last dates" hi="आने वाली अंतिम तिथियां" />
+      </h2>
+      <ul class="deadline-list" data-filter-scope>
+        {withDates.map((n) => (
+          <li data-sessions={sessionAttr(n)} data-hide-when-closed>
+            <a href={`/notices/${n.id}/`}>
+              <BiText en={n.data.title} hi={n.data.titleHi || undefined} />
+            </a>
+            <Countdown date={n.data.lastDate!} class="left" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

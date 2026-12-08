@@ -1,0 +1,24 @@
+---
+// Standalone Admin entry page (works in astro dev, preview, and static build)
+// Intentionally not linked anywhere on the public website.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PPU Info Editor Admin (Unofficial)</title>
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <!-- Lets the editor "Add to Home Screen" and open the admin like an app -->
+    <link rel="manifest" href="/admin/manifest.webmanifest" />
+    <meta name="theme-color" content="#1546d8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PPU Editor" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <script is:inline src="https://unpkg.com/decap-cms@3.8.3/dist/decap-cms.js"></script>
+  </body>
+</html>

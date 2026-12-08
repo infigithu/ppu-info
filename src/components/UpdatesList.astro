@@ -1,0 +1,67 @@
+---
+import BiText from './BiText.astro';
+import SessionPicker from './SessionPicker.astro';
+import UpdateItem from './UpdateItem.astro';
+import FilterEmpty from './FilterEmpty.astro';
+import { NOTICE_CATEGORIES } from '../content.config';
+import { CATEGORY_LABELS, CATEGORY_LABELS_HI } from '../utils/dates';
+import type { Notice } from '../utils/notices';
+
+interface Props {
+  notices: Notice[];
+  category?: string;
+}
+
+const { notices, category } = Astro.props;
+const tabs = [
+  { href: '/notices/', en: 'All', hi: 'सभी', active: !category },
+  ...NOTICE_CATEGORIES.map((c) => ({
+    href: `/notices/${c}/`,
+    en: CATEGORY_LABELS[c],
+    hi: CATEGORY_LABELS_HI[c],
+    active: c === category,
+  })),
+];
+---
+
+<div class="container page">
+  <header class="page-head">
+    <h1>
+      {
+        category ? (
+          <BiText
+            en={`${CATEGORY_LABELS[category]} updates`}
+            hi={`${CATEGORY_LABELS_HI[category]} अपडेट`}
+          />
+        ) : (
+          <BiText en="All updates" hi="सभी अपडेट" />
+        )
+      }
+    </h1>
+  </header>
+
+  <nav class="tabs" aria-label="Categories">
+    {
+      tabs.map((t) => (
+        <a href={t.href} aria-current={t.active ? 'page' : undefined}>
+          <BiText en={t.en} hi={t.hi} />
+        </a>
+      ))
+    }
+  </nav>
+  <SessionPicker />
+
+  <div class="article">
+    <ul class="update-list" data-filter-scope>
+      {notices.map((n) => <UpdateItem notice={n} />)}
+    </ul>
+    <FilterEmpty />
+    {
+      notices.length === 0 && (
+        <p class="empty">
+          <BiText en="No updates in this section yet." hi="इस भाग में अभी कोई अपडेट नहीं है।" />
+        </p>
+      )
+    }
+  </div>
+</div>

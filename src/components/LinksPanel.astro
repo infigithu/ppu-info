@@ -1,0 +1,47 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+
+interface Link {
+  en: string;
+  hi: string;
+  noteEn?: string;
+  noteHi?: string;
+  url?: string;
+  file?: string;
+}
+
+interface Props {
+  titleEn: string;
+  titleHi: string;
+  links: Link[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { titleEn, titleHi, links, headingLevel: H = 'h2' } = Astro.props;
+---
+
+<section class="panel">
+  <H><BiText en={titleEn} hi={titleHi} /></H>
+  <ul class="link-list">
+    {
+      links.map((l) => (
+        <li>
+          <a href={l.url || l.file} target="_blank" rel="noopener noreferrer">
+            <span>
+              <span class="link-title">
+                <BiText en={l.en} hi={l.hi} />
+              </span>
+              {l.noteEn && (
+                <span class="link-note">
+                  <BiText en={l.noteEn} hi={l.noteHi} />
+                </span>
+              )}
+            </span>
+            <Icon name={l.url ? 'external' : 'file'} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

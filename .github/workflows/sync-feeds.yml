@@ -1,0 +1,40 @@
+name: Auto drafts from YouTube & PPU notices
+
+on:
+  schedule:
+    # Runs every 6 hours (IST 05:30, 11:30, 17:30, 23:30)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-feeds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Create drafts from YouTube & ppup.ac.in
+        run: node scripts/sync-feeds.mjs
+
+      - name: Validate Content
+        run: node scripts/validate-content.mjs
+
+      - name: Commit New Updates (Triggers Cloudflare Pages Deploy)
+        run: |
+          git config user.name "PPU Info Bot"
+          git config user.email "bot@ppuinfo.in"
+          git add src/content/notices
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: new draft updates from YouTube & ppup.ac.in"
+            git push
+          else
+            echo "No new items to commit."
+          fi

@@ -1,0 +1,30 @@
+---
+// Lightweight YouTube player: shows the thumbnail first and loads the real player
+// only when tapped (saves ~1 MB per page on mobile data).
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+---
+
+<div class="video" data-yt={id}>
+  <noscript>
+    <a
+      class="video-fallback"
+      href={`https://www.youtube.com/watch?v=${id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img src={thumb} alt="" loading="lazy" />
+    </a>
+  </noscript>
+  <button type="button" aria-label={`Play video: ${title}`} data-yt-title={title}>
+    <img src={thumb} alt="" loading="lazy" width="480" height="360" />
+    <span class="play"><Icon name="play" /></span>
+  </button>
+</div>

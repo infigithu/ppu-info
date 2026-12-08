@@ -1,0 +1,33 @@
+{
+  "feeds": [
+    {
+      "id": "youtube-rankers-riya",
+      "name": "Rankers Riya YouTube videos (Draft Queue)",
+      "type": "youtube",
+      "enabled": true,
+      "channelId": "UCx1ttqQ3-PErSiRnm8q21vQ",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCx1ttqQ3-PErSiRnm8q21vQ",
+      "maxItems": 5
+    },
+    {
+      "id": "ppu-exam",
+      "name": "PPU Official Examination Notices (Draft Queue)",
+      "type": "ppu-html",
+      "enabled": true,
+      "category": "exam",
+      "url": "https://ppup.ac.in/examination-notice",
+      "maxItems": 8,
+      "autoPublish": false
+    },
+    {
+      "id": "ppu-admission",
+      "name": "PPU Official Admission Notices (Draft Queue)",
+      "type": "ppu-html",
+      "enabled": true,
+      "category": "admission",
+      "url": "https://ppup.ac.in/admission-notice",
+      "maxItems": 8,
+      "autoPublish": false
+    }
+  ]
+}

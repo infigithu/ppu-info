@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+import site from '../data/site.json';
+import pages from '../data/pages.json';
+---
+
+<BaseLayout
+  title="Privacy Policy | PPU Info"
+  description="Privacy policy for PPU Info explaining static operation, local browser storage, external links, and advertising disclosures."
+  canonicalPath="/privacy-policy/"
+>
+  <div class="container page">
+    <article class="article prose">
+      <header class="page-head">
+        <h1><BiText en={pages.privacy.titleEn} hi={pages.privacy.titleHi} /></h1>
+        <p><em>Effective Date: {pages.privacy.effectiveDate}</em></p>
+      </header>
+
+      <p>
+        <BiText en={pages.privacy.bodyEn} hi={pages.privacy.bodyHi} />
+      </p>
+
+      <h2><BiText en="Contact" hi="संपर्क" /></h2>
+      <p>
+        <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+      </p>
+    </article>
+  </div>
+</BaseLayout>

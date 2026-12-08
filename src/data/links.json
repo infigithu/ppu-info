@@ -1,0 +1,58 @@
+{
+  "groups": [
+    {
+      "groupEn": "Official PPU websites",
+      "groupHi": "PPU की आधिकारिक वेबसाइटें",
+      "links": [
+        {
+          "en": "PPU main website",
+          "hi": "PPU मुख्य वेबसाइट",
+          "noteEn": "All notices and circulars",
+          "noteHi": "सभी सूचनाएं और परिपत्र",
+          "url": "https://ppup.ac.in/"
+        },
+        {
+          "en": "Examination notices",
+          "hi": "परीक्षा सूचनाएं",
+          "noteEn": "Exam forms, routines, admit cards",
+          "noteHi": "परीक्षा फॉर्म, रूटीन, एडमिट कार्ड",
+          "url": "https://ppup.ac.in/examination-notice"
+        },
+        {
+          "en": "Results portal",
+          "hi": "परिणाम पोर्टल",
+          "noteEn": "Check your marksheet",
+          "noteHi": "अपना परिणाम देखें",
+          "url": "https://results.ppup.ac.in/"
+        },
+        {
+          "en": "Admission notices",
+          "hi": "नामांकन सूचनाएं",
+          "noteEn": "Admission and registration updates",
+          "noteHi": "नामांकन और रजिस्ट्रेशन अपडेट",
+          "url": "https://ppup.ac.in/admission-notice"
+        }
+      ]
+    },
+    {
+      "groupEn": "Scholarships",
+      "groupHi": "छात्रवृत्ति",
+      "links": [
+        {
+          "en": "National Scholarship Portal (NSP)",
+          "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल (NSP)",
+          "noteEn": "CSSS fresh and renewal applications",
+          "noteHi": "CSSS नया और नवीनीकरण आवेदन",
+          "url": "https://scholarships.gov.in/"
+        },
+        {
+          "en": "Bihar Post Matric Scholarship (PMS)",
+          "hi": "बिहार पोस्ट मैट्रिक छात्रवृत्ति",
+          "noteEn": "State scholarship portal",
+          "noteHi": "राज्य छात्रवृत्ति पोर्टल",
+          "url": "https://pmsonline.bih.nic.in/"
+        }
+      ]
+    }
+  ]
+}

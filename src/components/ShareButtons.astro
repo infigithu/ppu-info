@@ -1,0 +1,30 @@
+---
+import site from '../data/site.json';
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  path: string;
+}
+
+const { title, path } = Astro.props;
+const shareUrl = `${site.siteUrl.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+const message = `${title} — ${shareUrl}`;
+const whatsappHref = `https://wa.me/?text=${encodeURIComponent(message)}`;
+const telegramHref = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(title)}`;
+---
+
+<section class="share" aria-label="Share">
+  <h2><BiText en="Send this to your friends" hi="दोस्तों को भेजें" /></h2>
+  <a class="btn btn-outline" href={whatsappHref} target="_blank" rel="noopener noreferrer"
+    >WhatsApp</a
+  >
+  <a class="btn btn-outline" href={telegramHref} target="_blank" rel="noopener noreferrer"
+    >Telegram</a
+  >
+  <button type="button" class="btn btn-outline" data-copy-url={shareUrl}>
+    <Icon name="copy" /><BiText en="Copy link" hi="लिंक कॉपी करें" />
+  </button>
+  <span class="share-status" role="status" aria-live="polite" data-copy-status></span>
+</section>

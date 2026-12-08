@@ -1,0 +1,26 @@
+{
+  "name": "PPU Info (Unofficial PPU Student Portal)",
+  "short_name": "PPU Info",
+  "description": "Fast, unofficial updates for Patliputra University students: exam forms, admit cards, results and scholarships.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1546D8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "All updates",
+      "url": "/notices/"
+    },
+    {
+      "name": "Important links",
+      "url": "/links/"
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+---
+import '@fontsource-variable/lexend';
+import '@fontsource-variable/noto-sans-devanagari';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/components.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SEO from '../components/SEO.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import site from '../data/site.json';
+import fontLatin from '@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url';
+import fontHindi from '@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2?url';
+import fontHindiLatin from '@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-latin-wght-normal.woff2?url';
+import type { SEOProps } from '../utils/seo';
+
+interface Props extends SEOProps {
+  pagefindIgnore?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType,
+  noindex,
+  publishedTime,
+  pagefindIgnore = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="hi" data-lang="hi" data-theme="light" data-new-days={site.newBadgeDays ?? 7}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="PPU Info updates" href="/rss.xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1024" media="(prefers-color-scheme: dark)" />
+
+    <SEO
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogType={ogType}
+      noindex={noindex}
+      publishedTime={publishedTime}
+    />
+
+    <script is:inline define:vars={{ fonts: { en: [fontLatin], hi: [fontHindi, fontHindiLatin] } }}>
+      // Runs before paint so there is no flash of the wrong theme, language, font or session list.
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        let lang = 'hi';
+        try {
+          const savedTheme = localStorage.getItem('ppu-theme');
+          if (savedTheme === 'dark' || savedTheme === 'light') theme = savedTheme;
+          else if (matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+          if (localStorage.getItem('ppu-lang') === 'en') lang = 'en';
+        } catch {
+          /* storage blocked: use defaults */
+        }
+        root.dataset.theme = theme;
+        root.dataset.lang = lang;
+        root.lang = lang;
+
+        // Start downloading this language's font right away, so text does not jump when it arrives.
+        for (const href of fonts[lang]) {
+          const l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = 'font';
+          l.type = 'font/woff2';
+          l.crossOrigin = 'anonymous';
+          l.href = href;
+          document.head.appendChild(l);
+        }
+
+        // Hide other sessions' updates before the first paint (the full filter runs later).
+        try {
+          const s = localStorage.getItem('ppu-session');
+          if (s && s !== 'all' && /^[a-z0-9-]+$/.test(s)) {
+            const st = document.createElement('style');
+            st.id = 'pre-session';
+            st.textContent = `[data-sessions]:not([data-sessions~="all"]):not([data-sessions~="${s}"]){display:none}`;
+            document.head.appendChild(st);
+          }
+        } catch {
+          /* ignore */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header currentPath={Astro.url.pathname} />
+
+    <main id="main" data-pagefind-body={pagefindIgnore ? undefined : ''}>
+      <slot />
+    </main>
+
+    <Footer />
+    <SearchDialog />
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const store = {
+          get(k) {
+            try {
+              return localStorage.getItem(k);
+            } catch {
+              return null;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, v);
+            } catch {
+              /* ignore */
+            }
+          },
+        };
+
+        /* ---- Theme ---- */
+        document.getElementById('theme-toggle')?.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          const apply = () => {
+            root.dataset.theme = next;
+          };
+          // Soft cross-fade instead of an instant flash (where the browser supports it)
+          if (
+            document.startViewTransition &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches
+          )
+            document.startViewTransition(apply);
+          else apply();
+          store.set('ppu-theme', next);
+        });
+
+        /* ---- Language ---- */
+        const syncLangText = () => {
+          const lang = root.dataset.lang === 'en' ? 'en' : 'hi';
+          document.querySelectorAll('option[data-en]').forEach((o) => {
+            o.textContent = o.dataset[lang] || o.dataset.en;
+          });
+          document.querySelectorAll('[data-placeholder-en]').forEach((i) => {
+            i.placeholder =
+              (lang === 'en' ? i.dataset.placeholderEn : i.dataset.placeholderHi) || '';
+          });
+          renderCountdowns();
+        };
+        document.getElementById('lang-toggle')?.addEventListener('click', () => {
+          const next = root.dataset.lang === 'en' ? 'hi' : 'en';
+          root.dataset.lang = next;
+          root.lang = next;
+          store.set('ppu-lang', next);
+          syncLangText();
+        });
+
+        /* ---- Deadlines: "X days left", computed on the phone so it is always current ---- */
+        const DAY = 86400000;
+        const today = new Date();
+        const todayUTC = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        function daysUntil(iso) {
+          const [y, m, d] = iso.split('-').map(Number);
+          return Math.round((Date.UTC(y, m - 1, d) - todayUTC) / DAY);
+        }
+        function renderCountdowns() {
+          const hi = root.dataset.lang !== 'en';
+          document.querySelectorAll('[data-deadline]').forEach((el) => {
+            const n = daysUntil(el.dataset.deadline);
+            let text;
+            if (n < 0) text = hi ? 'समाप्त' : 'Closed';
+            else if (n === 0) text = hi ? 'आज अंतिम दिन' : 'Last day today';
+            else if (n === 1) text = hi ? '1 दिन बाकी' : '1 day left';
+            else text = hi ? `${n} दिन बाकी` : `${n} days left`;
+            el.textContent = text;
+            el.classList.toggle('is-urgent', n >= 0 && n <= 3);
+            el.classList.toggle('is-closed', n < 0);
+            const row = el.closest('[data-hide-when-closed]');
+            if (row) row.dataset.closed = n < 0 ? 'true' : 'false';
+          });
+        }
+
+        /* ---- NEW tag for recent updates (site.json → newBadgeDays) ---- */
+        const newDays = Number(root.dataset.newDays) || 7;
+        document.querySelectorAll('[data-new]').forEach((el) => {
+          const age = -daysUntil(el.dataset.new);
+          el.hidden = !(age >= 0 && age <= newDays);
+        });
+
+        /* ---- Session filter ---- */
+        const picker = document.getElementById('session-picker');
+        function applySession(value) {
+          document.querySelectorAll('[data-sessions]').forEach((el) => {
+            const tags = el.dataset.sessions.split(' ');
+            const match = value === 'all' || tags.includes('all') || tags.includes(value);
+            el.hidden = !match || el.dataset.closed === 'true';
+          });
+          document.querySelectorAll('[data-filter-scope]').forEach((scope) => {
+            const visible = scope.querySelectorAll('[data-sessions]:not([hidden])').length;
+            const empty = scope.parentElement?.querySelector('[data-filter-empty]');
+            if (empty) empty.hidden = visible > 0;
+            const panel = scope.closest('.panel');
+            if (panel && !empty) panel.hidden = visible === 0;
+          });
+        }
+        const savedSession = store.get('ppu-session') || 'all';
+        if (picker) {
+          if ([...picker.options].some((o) => o.value === savedSession))
+            picker.value = savedSession;
+          picker.addEventListener('change', () => {
+            store.set('ppu-session', picker.value);
+            applySession(picker.value);
+          });
+        }
+        document.querySelectorAll('[data-filter-reset]').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            if (picker) picker.value = 'all';
+            store.set('ppu-session', 'all');
+            applySession('all');
+          }),
+        );
+
+        /* ---- YouTube: load the real player only when tapped ---- */
+        document.querySelectorAll('.video[data-yt] button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const box = btn.closest('.video');
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0`;
+            iframe.title = btn.dataset.ytTitle || 'YouTube video';
+            iframe.allow =
+              'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+            box.replaceChildren(iframe);
+          });
+        });
+
+        /* ---- Copy link ---- */
+        document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const status = btn.parentElement?.querySelector('[data-copy-status]');
+            try {
+              await navigator.clipboard.writeText(btn.dataset.copyUrl);
+              if (status)
+                status.textContent = root.dataset.lang === 'en' ? 'Link copied' : 'लिंक कॉपी हो गया';
+            } catch {
+              if (status) status.textContent = btn.dataset.copyUrl;
+            }
+          });
+        });
+
+        syncLangText();
+        applySession(picker ? picker.value : 'all');
+        document.getElementById('pre-session')?.remove();
+
+        /* ---- Offline support (production only) ---- */
+        if ('serviceWorker' in navigator) {
+          const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+          if (isLocal) {
+            navigator.serviceWorker
+              .getRegistrations()
+              .then((r) => r.forEach((x) => x.unregister()));
+          } else {
+            addEventListener('load', () =>
+              navigator.serviceWorker.register('/sw.js').catch(() => {}),
+            );
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

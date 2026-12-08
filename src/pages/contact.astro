@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+import site from '../data/site.json';
+import pages from '../data/pages.json';
+---
+
+<BaseLayout
+  title="Contact & Contribute | PPU Info"
+  description="Report a wrong date or an outdated link on PPU Info."
+  canonicalPath="/contact/"
+>
+  <div class="container page">
+    <article class="article prose">
+      <header class="page-head">
+        <h1><BiText en={pages.contact.titleEn} hi={pages.contact.titleHi} /></h1>
+      </header>
+
+      <p>
+        <BiText en={pages.contact.leadEn} hi={pages.contact.leadHi} />
+      </p>
+
+      <h2>
+        <BiText en="1. Report a correction" hi="1. त्रुटि की सूचना दें" />
+      </h2>
+      <p>
+        <BiText en="Email us at:" hi="हमें ईमेल करें:" />{' '}
+        <a href={`mailto:${site.contactEmail}?subject=PPU%20Info%20Update`}>{site.contactEmail}</a>
+      </p>
+      <ul>
+        <li>
+          <BiText
+            en="For corrections: share the page link and the official ppup.ac.in notice."
+            hi="सुधार के लिए: पेज लिंक और आधिकारिक ppup.ac.in सूचना का विवरण भेजें।"
+          />
+        </li>
+      </ul>
+
+      <h2>
+        <BiText en="2. Official University Queries" hi="2. विश्वविद्यालय संबंधी आधिकारिक समस्याएं" />
+      </h2>
+      <p>
+        <BiText en={pages.contact.officialNoteEn} hi={pages.contact.officialNoteHi} />{' '}
+        <a href={site.officialUniversityUrl} target="_blank" rel="noopener noreferrer">
+          ppup.ac.in
+        </a>
+      </p>
+    </article>
+  </div>
+</BaseLayout>

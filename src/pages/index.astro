@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BiText from '../components/BiText.astro';
+import SessionPicker from '../components/SessionPicker.astro';
+import PinnedCard from '../components/PinnedCard.astro';
+import UpdateItem from '../components/UpdateItem.astro';
+import FilterEmpty from '../components/FilterEmpty.astro';
+import DeadlinesPanel from '../components/DeadlinesPanel.astro';
+import LinksPanel from '../components/LinksPanel.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import site from '../data/site.json';
+import links from '../data/links.json';
+import { getPublishedNotices } from '../utils/notices';
+
+const notices = await getPublishedNotices();
+const pinned = notices.filter((n) => n.data.isPinned).slice(0, 3);
+const latest = notices.filter((n) => !n.data.isPinned).slice(0, 12);
+const quickLinks = links.groups[0];
+---
+
+<BaseLayout
+  title={`${site.name} — PPU updates for students (Unofficial)`}
+  description={site.tagline}
+  canonicalPath="/"
+>
+  <div class="container page">
+    <div class="layout">
+      <div>
+        <h1 class="sr-only">
+          <BiText
+            en="PPU Info: latest Patliputra University updates"
+            hi="PPU Info: पाटलिपुत्र विश्वविद्यालय के ताज़ा अपडेट"
+          />
+        </h1>
+        <SessionPicker />
+
+        {pinned.map((n) => <PinnedCard notice={n} />)}
+
+        <h2 class="section-title">
+          <BiText en="Latest updates" hi="ताज़ा अपडेट" />
+          <a href="/notices/"><BiText en="See all" hi="सभी देखें" /></a>
+        </h2>
+        <ul class="update-list" data-filter-scope>
+          {latest.map((n) => <UpdateItem notice={n} />)}
+        </ul>
+        <FilterEmpty />
+        <AdSlot slotName="home-feed" />
+      </div>
+
+      <aside>
+        <DeadlinesPanel notices={notices} />
+        <LinksPanel
+          titleEn="Important links"
+          titleHi="ज़रूरी लिंक"
+          links={quickLinks.links.slice(0, 3)}
+        />
+        <section class="panel yt-panel">
+          <h2>
+            <BiText en="Step-by-step videos" hi="स्टेप-बाय-स्टेप वीडियो" />
+          </h2>
+          <p>
+            <BiText
+              en={`Form filling and updates explained in Hindi by ${site.youtubeName}. Follow for alerts.`}
+              hi={`फॉर्म भरना और हर अपडेट हिंदी में, ${site.youtubeName} पर। अलर्ट के लिए फॉलो करें।`}
+            />
+          </p>
+          <SocialLinks variant="buttons" />
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

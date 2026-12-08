@@ -1,0 +1,15 @@
+# Old sections removed in the v1 redesign (Dec 2026)
+/jobs/*         /notices/   301
+/jobs           /notices/   301
+/pyqs/*         /notices/   301
+/pyqs           /notices/   301
+/results/*      /notices/result/   301
+/results        /notices/result/   301
+/timetables/*   /notices/exam/     301
+/timetables     /notices/exam/     301
+/courses/*      /               301
+/courses        /               301
+/calendar/*     /links/         301
+/calendar       /links/         301
+/calendar.ics   /links/         301
+/notices/page/* /notices/       301

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import UpdatesList from '../../components/UpdatesList.astro';
+import { getPublishedNotices } from '../../utils/notices';
+
+const notices = await getPublishedNotices();
+---
+
+<BaseLayout
+  title="All PPU updates"
+  description="Every Patliputra University update: exam forms, admit cards, routines, results, admissions and scholarships, with official links."
+  canonicalPath="/notices/"
+>
+  <UpdatesList notices={notices} />
+</BaseLayout>

@@ -1,0 +1,353 @@
+backend:
+  name: github
+  # Update "repo" to your GitHub username/repo-name (e.g. rahul/ppu-info)
+  repo: infigithu/ppu-info
+  branch: main
+  base_url: https://ppuinfo.in
+  auth_endpoint: api/auth
+
+# Lets you edit locally without GitHub login when running `npm run cms`.
+local_backend: true
+
+# Uploaded PDFs/images (keep each file under ~5 MB)
+media_folder: 'public/files/uploads'
+public_folder: '/files/uploads'
+
+publish_mode: simple
+show_preview_links: false
+
+collections:
+  # ------------------------------------------------------------------
+  # 1. Updates — the main thing you post every day
+  # ------------------------------------------------------------------
+  - name: 'notices'
+    label: '1. Updates'
+    label_singular: 'Update'
+    folder: 'src/content/notices'
+    create: true
+    slug: '{{fields.publishedAt}}-{{slug}}'
+    summary: '{{title}} — {{category}} {{draft}}'
+    sortable_fields: ['publishedAt', 'title']
+    view_filters:
+      - { label: 'Drafts (waiting to publish)', field: draft, pattern: true }
+      - { label: 'Live', field: draft, pattern: false }
+      - { label: 'Pinned', field: isPinned, pattern: true }
+    fields:
+      - label: 'Headline (English)'
+        name: 'title'
+        widget: 'string'
+        hint: 'Short and clear, e.g. "UG Sem 7 exam form open". 5–140 characters.'
+        pattern: ['^.{5,140}$', 'Headline must be 5 to 140 characters.']
+      - label: 'Headline (Hindi)'
+        name: 'titleHi'
+        widget: 'string'
+        required: false
+        hint: 'Shown by default (Hindi is the site default). If empty, the English headline is shown.'
+      - label: 'Category'
+        name: 'category'
+        widget: 'select'
+        options:
+          - { label: 'Exam (परीक्षा)', value: 'exam' }
+          - { label: 'Admission / Registration (नामांकन)', value: 'admission' }
+          - { label: 'Result (परिणाम)', value: 'result' }
+          - { label: 'Scholarship (छात्रवृत्ति)', value: 'scholarship' }
+          - { label: 'General (सामान्य)', value: 'general' }
+      - label: 'Which students? (leave empty = all students)'
+        name: 'sessions'
+        widget: 'relation'
+        collection: 'settings'
+        file: 'sessions'
+        search_fields: ['items.*.en']
+        value_field: 'items.*.id'
+        display_fields: ['items.*.en']
+        multiple: true
+        required: false
+        hint: 'Students who picked this session on the website will see this update.'
+      - label: 'Last date (optional)'
+        name: 'lastDate'
+        widget: 'datetime'
+        format: 'YYYY-MM-DD'
+        date_format: 'DD MMM YYYY'
+        time_format: false
+        picker_utc: true
+        required: false
+        hint: 'The website shows "X days left" automatically and lists it under upcoming last dates.'
+      - label: 'Fee (optional)'
+        name: 'fee'
+        widget: 'string'
+        required: false
+        hint: 'e.g. ₹600'
+      - label: 'Main button link: portal / form page (optional)'
+        name: 'applyUrl'
+        widget: 'string'
+        required: false
+        hint: 'Where students actually fill the form or download the admit card. If empty, the button opens the official notice.'
+        pattern: ['^(https?://.+)?$', 'Must start with https://']
+      - label: 'Main button text (optional)'
+        name: 'applyLabel'
+        widget: 'string'
+        required: false
+        hint: 'e.g. "Fill exam form". Default: "Open official portal".'
+      - label: 'Official notice link'
+        name: 'sourceUrl'
+        widget: 'string'
+        hint: 'The ppup.ac.in notice or PDF link. Must start with https://'
+        pattern: ['^https?://.+', 'Must start with https://']
+      - label: 'Source name'
+        name: 'sourceLabel'
+        widget: 'string'
+        default: 'PPU Official Notice'
+      - label: 'YouTube video (optional)'
+        name: 'videoUrl'
+        widget: 'string'
+        required: false
+        hint: 'Paste your video link (youtube.com/watch?v=... or youtu.be/...). It appears on the update page.'
+      - label: 'Short summary (English)'
+        name: 'summary'
+        widget: 'text'
+        hint: '1–2 sentences: what happened and what students must do. Also used by Google.'
+      - label: 'Short summary (Hindi)'
+        name: 'summaryHi'
+        widget: 'text'
+        required: false
+      - label: 'Files to download (optional)'
+        name: 'attachments'
+        widget: 'list'
+        required: false
+        summary: '{{fields.label}}'
+        hint: 'Share a PDF or image with students (notice copy, form sample, fee slip). Upload from your phone. Keep each file under 5 MB.'
+        fields:
+          - {
+              label: 'Button text',
+              name: 'label',
+              widget: 'string',
+              hint: 'e.g. Download notice PDF',
+            }
+          - { label: 'File', name: 'file', widget: 'file', choose_url: false }
+      - label: 'Important dates (optional)'
+        name: 'importantDates'
+        widget: 'list'
+        required: false
+        summary: '{{fields.label}}: {{fields.date}}'
+        fields:
+          - { label: 'What', name: 'label', widget: 'string', hint: 'e.g. Form without late fine' }
+          - { label: 'Date', name: 'date', widget: 'string', hint: 'e.g. 10 Dec 2026' }
+      - label: 'Steps / full details'
+        name: 'body'
+        widget: 'markdown'
+        buttons: ['bold', 'link', 'heading-three', 'bulleted-list', 'numbered-list']
+        editor_components: []
+        hint: 'Numbered steps work best on phones.'
+      - label: 'Published date (on the official notice)'
+        name: 'publishedAt'
+        widget: 'datetime'
+        format: 'YYYY-MM-DD'
+        date_format: 'DD MMM YYYY'
+        time_format: false
+        picker_utc: true
+      - label: 'Checked on'
+        name: 'lastVerifiedAt'
+        widget: 'datetime'
+        format: 'YYYY-MM-DD'
+        date_format: 'DD MMM YYYY'
+        time_format: false
+        picker_utc: true
+        hint: 'The day you checked the official link. Must not be before the published date.'
+      - label: 'Pin to top of home page?'
+        name: 'isPinned'
+        widget: 'boolean'
+        default: false
+        hint: 'Use for 1–3 urgent things (open forms, admit cards). Unpin when the last date passes.'
+      - label: 'Draft (hidden from website)'
+        name: 'draft'
+        widget: 'boolean'
+        default: true
+        hint: 'Turn OFF to publish. Drafts from YouTube videos are created automatically.'
+
+  # ------------------------------------------------------------------
+  # 2. Settings
+  # ------------------------------------------------------------------
+  - name: 'settings'
+    label: '2. Links, sessions & site settings'
+    editor:
+      preview: false
+    files:
+      - name: 'links'
+        label: 'Important links page'
+        file: 'src/data/links.json'
+        fields:
+          - label: 'Groups'
+            name: 'groups'
+            widget: 'list'
+            summary: '{{fields.groupEn}}'
+            fields:
+              - { label: 'Group name (English)', name: 'groupEn', widget: 'string' }
+              - { label: 'Group name (Hindi)', name: 'groupHi', widget: 'string' }
+              - label: 'Links'
+                name: 'links'
+                widget: 'list'
+                summary: '{{fields.en}}'
+                fields:
+                  - { label: 'Name (English)', name: 'en', widget: 'string' }
+                  - { label: 'Name (Hindi)', name: 'hi', widget: 'string' }
+                  - { label: 'Note (English)', name: 'noteEn', widget: 'string', required: false }
+                  - { label: 'Note (Hindi)', name: 'noteHi', widget: 'string', required: false }
+                  - {
+                      label: 'Link',
+                      name: 'url',
+                      widget: 'string',
+                      required: false,
+                      hint: 'A website link. Leave empty if you upload a file below.',
+                      pattern: ['^(https?://.+)?$', 'Must start with https://'],
+                    }
+                  - {
+                      label: 'Or upload a file (PDF / image)',
+                      name: 'file',
+                      widget: 'file',
+                      required: false,
+                      choose_url: false,
+                      hint: 'Use this to share a resource (e.g. a syllabus PDF). Used only if Link is empty.',
+                    }
+
+      - name: 'sessions'
+        label: 'Sessions students can pick'
+        file: 'src/data/sessions.json'
+        fields:
+          - label: 'Sessions'
+            name: 'items'
+            widget: 'list'
+            summary: '{{fields.en}}'
+            hint: 'Update the semester names when a new semester starts. Do not change the id of an existing session.'
+            fields:
+              - {
+                  label: 'ID (never change)',
+                  name: 'id',
+                  widget: 'string',
+                  hint: 'e.g. ug-2026-30',
+                  pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and - only'],
+                }
+              - {
+                  label: 'Name (English)',
+                  name: 'en',
+                  widget: 'string',
+                  hint: 'e.g. UG 2026–30 · Sem 1',
+                }
+              - { label: 'Name (Hindi)', name: 'hi', widget: 'string' }
+
+      - name: 'site'
+        label: 'Site settings'
+        file: 'src/data/site.json'
+        fields:
+          - { label: 'Site name', name: 'name', widget: 'string' }
+          - { label: 'Full title', name: 'fullName', widget: 'string' }
+          - { label: 'Tagline (English)', name: 'tagline', widget: 'text' }
+          - { label: 'Tagline (Hindi)', name: 'taglineHi', widget: 'text' }
+          - { label: 'Site URL', name: 'siteUrl', widget: 'string' }
+          - { label: 'Official university URL', name: 'officialUniversityUrl', widget: 'string' }
+          - { label: 'Official results URL', name: 'officialResultUrl', widget: 'string' }
+          - { label: 'Unofficial notice (English)', name: 'unofficialNotice', widget: 'string' }
+          - { label: 'Unofficial notice (Hindi)', name: 'unofficialNoticeHi', widget: 'string' }
+          - { label: 'Contact email', name: 'contactEmail', widget: 'string' }
+          - {
+              label: 'Social: YouTube channel link',
+              name: 'youtubeUrl',
+              widget: 'string',
+              required: false,
+              hint: 'Shown with an icon in the footer and on the home page. Leave empty to hide.',
+            }
+          - {
+              label: 'Social: Instagram link',
+              name: 'instagramUrl',
+              widget: 'string',
+              required: false,
+              hint: 'e.g. https://www.instagram.com/yourhandle. Leave empty to hide.',
+            }
+          - {
+              label: 'YouTube channel name',
+              name: 'youtubeName',
+              widget: 'string',
+              required: false,
+            }
+          - {
+              label: 'Social: Telegram channel link',
+              name: 'telegramUrl',
+              widget: 'string',
+              required: false,
+            }
+          - {
+              label: 'WhatsApp channel URL',
+              name: 'whatsappUrl',
+              widget: 'string',
+              required: false,
+            }
+          - {
+              label: 'Show the NEW tag for how many days?',
+              name: 'newBadgeDays',
+              widget: 'number',
+              value_type: 'int',
+              min: 1,
+              max: 30,
+              default: 7,
+              hint: 'Updates published within this many days get a small NEW tag.',
+            }
+          - {
+              label: 'Show ad slots?',
+              name: 'adsEnabled',
+              widget: 'boolean',
+              default: false,
+              hint: 'Keep OFF until AdSense is approved.',
+            }
+          - {
+              label: 'AdSense client ID',
+              name: 'adsenseClientId',
+              widget: 'string',
+              required: false,
+            }
+
+      - name: 'pages'
+        label: 'About, contact, privacy & disclaimer text'
+        file: 'src/data/pages.json'
+        fields:
+          - label: 'Home'
+            name: 'home'
+            widget: 'object'
+            fields:
+              - { label: 'Note (English)', name: 'bannerNoteEn', widget: 'text' }
+              - { label: 'Note (Hindi)', name: 'bannerNoteHi', widget: 'text' }
+          - label: 'About'
+            name: 'about'
+            widget: 'object'
+            fields:
+              - { label: 'Title (EN)', name: 'titleEn', widget: 'string' }
+              - { label: 'Title (HI)', name: 'titleHi', widget: 'string' }
+              - { label: 'Lead (EN)', name: 'leadEn', widget: 'text' }
+              - { label: 'Lead (HI)', name: 'leadHi', widget: 'text' }
+              - { label: 'Body (EN)', name: 'bodyEn', widget: 'text' }
+              - { label: 'Body (HI)', name: 'bodyHi', widget: 'text' }
+          - label: 'Contact'
+            name: 'contact'
+            widget: 'object'
+            fields:
+              - { label: 'Title (EN)', name: 'titleEn', widget: 'string' }
+              - { label: 'Title (HI)', name: 'titleHi', widget: 'string' }
+              - { label: 'Lead (EN)', name: 'leadEn', widget: 'text' }
+              - { label: 'Lead (HI)', name: 'leadHi', widget: 'text' }
+              - { label: 'Official note (EN)', name: 'officialNoteEn', widget: 'text' }
+              - { label: 'Official note (HI)', name: 'officialNoteHi', widget: 'text' }
+          - label: 'Privacy'
+            name: 'privacy'
+            widget: 'object'
+            fields:
+              - { label: 'Title (EN)', name: 'titleEn', widget: 'string' }
+              - { label: 'Title (HI)', name: 'titleHi', widget: 'string' }
+              - { label: 'Effective date', name: 'effectiveDate', widget: 'string' }
+              - { label: 'Body (EN)', name: 'bodyEn', widget: 'text' }
+              - { label: 'Body (HI)', name: 'bodyHi', widget: 'text' }
+          - label: 'Disclaimer'
+            name: 'disclaimer'
+            widget: 'object'
+            fields:
+              - { label: 'Title (EN)', name: 'titleEn', widget: 'string' }
+              - { label: 'Title (HI)', name: 'titleHi', widget: 'string' }
+              - { label: 'Body (EN)', name: 'bodyEn', widget: 'text' }
+              - { label: 'Body (HI)', name: 'bodyHi', widget: 'text' }

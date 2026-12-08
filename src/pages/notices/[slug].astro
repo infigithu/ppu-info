@@ -1,0 +1,241 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BiText from '../../components/BiText.astro';
+import Icon from '../../components/Icon.astro';
+import Countdown from '../../components/Countdown.astro';
+import NewBadge from '../../components/NewBadge.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import ShareButtons from '../../components/ShareButtons.astro';
+import UpdateItem from '../../components/UpdateItem.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import sessions from '../../data/sessions.json';
+import {
+  CATEGORY_LABELS,
+  CATEGORY_LABELS_HI,
+  formatDateISO,
+  formatDateShort,
+  formatDayMonth,
+  getHostLabel,
+} from '../../utils/dates';
+import { getPublishedNotices, getYouTubeId, type Notice } from '../../utils/notices';
+
+export async function getStaticPaths() {
+  const notices = await getPublishedNotices();
+  return notices.map((notice) => ({
+    params: { slug: notice.id },
+    props: {
+      notice,
+      related: notices
+        .filter((o) => o.id !== notice.id && o.data.category === notice.data.category)
+        .slice(0, 3),
+    },
+  }));
+}
+
+interface Props {
+  notice: Notice;
+  related: Notice[];
+}
+
+const { notice, related } = Astro.props;
+const { data } = notice;
+const { Content } = await render(notice);
+const path = `/notices/${notice.id}/`;
+const videoId = getYouTubeId(data.videoUrl);
+
+const sessionNames = data.sessions.includes('all')
+  ? null
+  : data.sessions
+      .map((id) => sessions.items.find((s) => s.id === id))
+      .filter((s) => s !== undefined);
+
+const primaryUrl = data.applyUrl || data.sourceUrl;
+const primaryLabelEn = data.applyUrl
+  ? data.applyLabel || 'Open official portal'
+  : 'Open official notice';
+const primaryLabelHi = data.applyUrl ? 'आधिकारिक पोर्टल खोलें' : 'आधिकारिक सूचना खोलें';
+const showFacts = Boolean(data.lastDate || data.fee || sessionNames?.length || data.session);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  canonicalPath={path}
+  ogType="article"
+  publishedTime={formatDateISO(data.publishedAt)}
+>
+  <div class="container page">
+    <div class="layout">
+      <article class="article">
+        <a href="/notices/" class="back-link"
+          ><Icon name="back" /><BiText en="All updates" hi="सभी अपडेट" /></a
+        >
+
+        <div class="meta">
+          <a class="cat" href={`/notices/${data.category}/`}>
+            <BiText en={CATEGORY_LABELS[data.category]} hi={CATEGORY_LABELS_HI[data.category]} />
+          </a>
+          <span aria-hidden="true">·</span>
+          <time datetime={formatDateISO(data.publishedAt)}>{formatDateShort(data.publishedAt)}</time
+          >
+          <NewBadge date={formatDateISO(data.publishedAt)} />
+        </div>
+
+        <span hidden data-pagefind-meta={`title:${data.titleHi || data.title}`}></span>
+        <h1><BiText en={data.title} hi={data.titleHi || undefined} /></h1>
+        <p class="lede"><BiText en={data.summary} hi={data.summaryHi || undefined} /></p>
+
+        {
+          data.isSample && (
+            <p class="sample-note">
+              <BiText
+                en="Sample content for testing the design. Not a real notice."
+                hi="यह डिज़ाइन जांचने के लिए नमूना है, असली सूचना नहीं।"
+              />
+            </p>
+          )
+        }
+
+        {
+          showFacts && (
+            <dl class="facts">
+              {data.lastDate && (
+                <div>
+                  <dt>
+                    <BiText en="Last date" hi="अंतिम तिथि" />
+                  </dt>
+                  <dd>
+                    {formatDayMonth(data.lastDate)}
+                    <small>
+                      <Countdown date={data.lastDate} />
+                    </small>
+                  </dd>
+                </div>
+              )}
+              {data.fee && (
+                <div>
+                  <dt>
+                    <BiText en="Fee" hi="शुल्क" />
+                  </dt>
+                  <dd>{data.fee}</dd>
+                </div>
+              )}
+              {(sessionNames?.length || data.session) && (
+                <div>
+                  <dt>
+                    <BiText en="For" hi="किसके लिए" />
+                  </dt>
+                  <dd>
+                    {sessionNames?.length
+                      ? sessionNames.map((s, i) => (
+                          <>
+                            {i > 0 && ', '}
+                            <BiText en={s.en} hi={s.hi} />
+                          </>
+                        ))
+                      : `Session ${data.session}`}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )
+        }
+
+        <div class="actions">
+          <a class="btn btn-primary" href={primaryUrl} target="_blank" rel="noopener noreferrer">
+            <BiText en={primaryLabelEn} hi={primaryLabelHi} /><Icon name="external" />
+          </a>
+          {
+            data.applyUrl && (
+              <a
+                class="btn btn-outline"
+                href={data.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <>
+                  <Icon name="file" />
+                  <BiText en="Official notice" hi="आधिकारिक सूचना" />
+                </>
+              </a>
+            )
+          }
+        </div>
+
+        {
+          data.attachments.length > 0 && (
+            <div class="actions actions--files">
+              {data.attachments.map((f) => (
+                <a class="btn btn-outline" href={f.file} target="_blank" rel="noopener">
+                  <Icon name="file" />
+                  {f.label}
+                </a>
+              ))}
+            </div>
+          )
+        }
+
+        {videoId && <VideoEmbed id={videoId} title={data.title} />}
+
+        {
+          data.importantDates.length > 0 && (
+            <section class="dates-box">
+              <h2>
+                <BiText en="Important dates" hi="महत्वपूर्ण तिथियां" />
+              </h2>
+              <ul>
+                {data.importantDates.map((d) => (
+                  <li>
+                    <span>{d.label}</span>
+                    <b>{d.date}</b>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <p class="verify">
+          <span class="ok"
+            >✓ <BiText en="Checked" hi="जांचा गया" /> {formatDateShort(data.lastVerifiedAt)}</span
+          >
+          {' · '}
+          <BiText en="Source:" hi="स्रोत:" />{' '}
+          <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer"
+            >{getHostLabel(data.sourceUrl)}</a
+          >
+          {' · '}
+          <BiText
+            en="Always confirm on the official website."
+            hi="अंतिम पुष्टि आधिकारिक वेबसाइट पर करें।"
+          />
+        </p>
+
+        <ShareButtons title={data.title} path={path} />
+        <AdSlot slotName="notice-bottom" />
+      </article>
+
+      {
+        related.length > 0 && (
+          <aside>
+            <section class="panel">
+              <h2>
+                <BiText en="More updates like this" hi="ऐसे और अपडेट" />
+              </h2>
+              <ul class="update-list">
+                {related.map((n) => (
+                  <UpdateItem notice={n} />
+                ))}
+              </ul>
+            </section>
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

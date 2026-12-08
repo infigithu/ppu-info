@@ -1,0 +1,15 @@
+---
+// Shows "X days left" for a deadline. The text is filled in on the student's phone
+// (so it stays correct between site rebuilds); the date below is the no-JS fallback.
+import { formatDateISO, formatDayMonth } from '../utils/dates';
+
+interface Props {
+  date: Date;
+  tag?: 'strong' | 'span' | 'b';
+  class?: string;
+}
+
+const { date, tag: Tag = 'span', class: className } = Astro.props;
+---
+
+<Tag class={className} data-deadline={formatDateISO(date)}>{formatDayMonth(date)}</Tag>

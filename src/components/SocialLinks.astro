@@ -1,0 +1,41 @@
+---
+// YouTube, Instagram and Telegram links with icons. The URLs live in src/data/site.json
+// (editable in the admin: "Site settings"). A network with no URL is hidden on the live site;
+// in `npm run dev` it shows as a faded placeholder so the layout can be checked.
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+
+interface Props {
+  variant?: 'icons' | 'buttons';
+}
+
+const { variant = 'icons' } = Astro.props;
+
+const networks = [
+  { name: 'YouTube', icon: 'youtube' as const, url: site.youtubeUrl },
+  { name: 'Instagram', icon: 'instagram' as const, url: site.instagramUrl },
+  { name: 'Telegram', icon: 'telegram' as const, url: site.telegramUrl },
+].filter((n) => n.url || import.meta.env.DEV);
+---
+
+{
+  networks.length > 0 && (
+    <ul class:list={['social', `social--${variant}`]}>
+      {networks.map((n) => (
+        <li>
+          <a
+            class:list={['social-link', `social-link--${n.icon}`, { 'is-placeholder': !n.url }]}
+            href={n.url || '#'}
+            target={n.url ? '_blank' : undefined}
+            rel={n.url ? 'noopener noreferrer' : undefined}
+            aria-label={variant === 'icons' ? n.name : undefined}
+            title={n.url ? n.name : `${n.name}: link not set yet (Site settings in /admin/)`}
+          >
+            <Icon name={n.icon} />
+            {variant === 'buttons' && <span>{n.name}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

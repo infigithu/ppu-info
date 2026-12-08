@@ -1,0 +1,56 @@
+---
+import BiText from './BiText.astro';
+import Countdown from './Countdown.astro';
+import Icon from './Icon.astro';
+import NewBadge from './NewBadge.astro';
+import { CATEGORY_LABELS, CATEGORY_LABELS_HI, formatDateISO, formatDayMonth } from '../utils/dates';
+import { sessionAttr, type Notice } from '../utils/notices';
+
+interface Props {
+  notice: Notice;
+}
+
+const { notice } = Astro.props;
+const { data } = notice;
+const href = `/notices/${notice.id}/`;
+---
+
+<article class="pinned" data-sessions={sessionAttr(notice)}>
+  <div class="pinned-top">
+    <span class="chip">
+      <BiText
+        en={`Important · ${CATEGORY_LABELS[data.category]}`}
+        hi={`ज़रूरी · ${CATEGORY_LABELS_HI[data.category]}`}
+      />
+    </span>
+    <NewBadge date={formatDateISO(data.publishedAt)} />
+  </div>
+  <h2><a href={href}><BiText en={data.title} hi={data.titleHi || undefined} /></a></h2>
+  {
+    data.lastDate ? (
+      <div class="due">
+        <Countdown date={data.lastDate} tag="strong" />
+        <span>
+          <BiText
+            en={`Last date ${formatDayMonth(data.lastDate)}`}
+            hi={`अंतिम तिथि ${formatDayMonth(data.lastDate)}`}
+          />
+          {data.fee && (
+            <>
+              {' '}
+              · <BiText en={`Fee ${data.fee}`} hi={`शुल्क ${data.fee}`} />
+            </>
+          )}
+        </span>
+      </div>
+    ) : (
+      <p>
+        <BiText en={data.summary} hi={data.summaryHi || undefined} />
+      </p>
+    )
+  }
+  <a class="btn btn-primary" href={href}>
+    <BiText en="See details & official link" hi="पूरी जानकारी व आधिकारिक लिंक" />
+    <Icon name="chevron" />
+  </a>
+</article>
