@@ -19,9 +19,27 @@ import BiText from '../components/BiText.astro';
           hi="पहले खोले गए पेज अभी भी खुल सकते हैं। ताज़ा अपडेट देखने के लिए इंटरनेट चालू करें।"
         />
       </p>
-      <p style="margin-top:16px">
-        <a href="/" class="btn btn-primary"><BiText en="Try again" hi="फिर से कोशिश करें" /></a>
-      </p>
+      <div class="actions">
+        <a href="/" class="btn btn-primary" id="offline-retry">
+          <BiText en="Try again" hi="फिर से कोशिश करें" />
+        </a>
+      </div>
     </div>
   </div>
+  <script is:inline>
+    (() => {
+      // The service worker shows this page at the address the student asked for,
+      // so "Try again" reloads that address instead of sending them home.
+      const retry = document.getElementById('offline-retry');
+      const onOfflinePage = location.pathname === '/offline/';
+      if (retry && !onOfflinePage) {
+        retry.addEventListener('click', (e) => {
+          e.preventDefault();
+          location.reload();
+        });
+      }
+      // Come back on their own as soon as the connection returns.
+      addEventListener('online', () => (onOfflinePage ? location.assign('/') : location.reload()));
+    })();
+  </script>
 </BaseLayout>
